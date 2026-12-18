@@ -1,0 +1,31 @@
+# Blueprint Render — ÉchéancierPro
+# Service web gratuit (Docker mono-service : API Django + SPA React + WhiteNoise).
+# Base de données : Supabase PostgreSQL (DATABASE_URL à saisir lors du déploiement).
+# Docs : https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: echeancierpro
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /admin/login/
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: USE_SQLITE
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL_REQUIRE
+        value: "True"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"

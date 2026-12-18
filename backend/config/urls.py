@@ -1,8 +1,8 @@
-
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve as serve_media
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -14,6 +14,7 @@ from rest_framework_simplejwt.views import (
 
 from accounts.views import LoginView, LogoutView
 from config.health import HealthView
+from config.spa import serve_spa
 
 api_v1 = [
     # Authentification
@@ -60,8 +61,32 @@ urlpatterns = [
     ),
 ]
 
+# --- Médias (photos étudiantes) ----------------------------------------------
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,
     )
+else:
+    # En production (DEBUG=False), `static()` ne sert rien : on expose
+    # explicitement /media/ (fichiers déposés dans MEDIA_ROOT).
+    urlpatterns += [
+        re_path(
+            r'^media/(?P<path>.*)$',
+            serve_media,
+            {'document_root': settings.MEDIA_ROOT},
+        ),
+    ]
+
+# --- Application React (SPA) servie sur la même origine que l'API ------------
+# Activé uniquement quand le build frontend a été copié dans `backend/spa/`
+# (image Docker de production). Les routes API, admin, statiques et médias
+# gardent leur comportement normal (404 JSON / HTML côté serveur).
+if (settings.SPA_DIST_DIR / 'index.html').exists():
+    urlpatterns += [
+        re_path(
+            r'^(?!api(?:/|$)|admin(?:/|$)|static/|media/|assets/).*$',
+            serve_spa,
+            name='spa',
+        ),
+    ]

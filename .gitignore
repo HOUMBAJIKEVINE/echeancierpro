@@ -22,6 +22,7 @@ __pycache__/
 .ruff_cache/
 backend/media/
 backend/staticfiles/
+backend/spa/
 
 # ---------------------------------------------------------------------------
 # Frontend Node

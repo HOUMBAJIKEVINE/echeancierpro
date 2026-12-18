@@ -49,6 +49,12 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Render fournit automatiquement le nom d'hôte public du service
+# (`xxx.onrender.com`) : on l'autorise sans configuration supplémentaire.
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 # En développement ET pendant les tests, le client de test de Django
 # (APIClient) envoie l'hôte `testserver` : on l'autorise uniquement
 # hors production.
@@ -90,6 +96,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    # Sert les fichiers statiques (WhiteNoise) sans serveur web séparé.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -176,7 +184,34 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+# Fichiers statiques collectés par `collectstatic` puis servis par WhiteNoise.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# --- Frontend React (SPA) servi par Django en production ---------------------
+# En production (Docker/Render), le build `frontend/dist` est copié dans
+# `backend/spa/` : Django sert l'API et l'interface sur la même origine.
+SPA_DIST_DIR = BASE_DIR / 'spa'
+
+# WhiteNoise sert aussi les assets du build Vite (`/assets/...`, `/favicon.svg`)
+# lorsqu'ils sont présents.
+if SPA_DIST_DIR.is_dir():
+    WHITENOISE_ROOT = SPA_DIST_DIR
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # Manifeste + compression (noms hachés, cache long) en production.
+        # En développement et pendant les tests : stockage simple sans manifeste.
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage'
+            if DEBUG or IS_TESTING
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
 
 # --- DRF + JWT ---
 REST_FRAMEWORK = {
@@ -249,6 +284,21 @@ CORS_ALLOWED_ORIGINS = [
     if origin
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+# --- CSRF (admin Django, formulaires) ----------------------------------------
+# Origines de confiance pour les requêtes HTTPS (ex. https://xxx.onrender.com).
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://localhost:8000,http://127.0.0.1:8000',
+    ).split(',')
+    if origin.strip()
+]
+if not DEBUG and RENDER_EXTERNAL_HOSTNAME:
+    _render_origin = f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    if _render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_render_origin)
 
 # --- Fichiers médias (photos étudiantes) ---
 MEDIA_URL = '/media/'

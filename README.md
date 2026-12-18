@@ -29,10 +29,11 @@ validation tracé. La connexion API au logiciel de gestion existant est prévue
 7. [Données de démonstration](#données-de-démonstration)
 8. [Lancement](#lancement)
 9. [Tests et qualité](#tests-et-qualité)
-10. [API REST](#api-rest)
-11. [Comptes de démonstration](#comptes-de-démonstration)
-12. [Fonctionnalités métier clés](#fonctionnalités-métier-clés)
-13. [Limites volontaires](#limites-volontaires)
+10. [Déploiement en ligne (Render)](#déploiement-en-ligne-render)
+11. [API REST](#api-rest)
+12. [Comptes de démonstration](#comptes-de-démonstration)
+13. [Fonctionnalités métier clés](#fonctionnalités-métier-clés)
+14. [Limites volontaires](#limites-volontaires)
 
 ---
 
@@ -88,8 +89,11 @@ validation tracé. La connexion API au logiciel de gestion existant est prévue
 
 ```
 HOKE/
+├── Dockerfile                  # image de production (build Vite + Django/Gunicorn/WhiteNoise)
+├── .dockerignore
+├── render.yaml                 # Blueprint Render (service web gratuit)
 ├── backend/                    # API Django
-│   ├── config/                 # settings, urls racine, pagination, erreurs
+│   ├── config/                 # settings, urls racine, pagination, erreurs, SPA
 │   ├── accounts/               # utilisateurs, rôles, JWT (login/refresh)
 │   ├── students/               # étudiants, parents, liens, import CSV/Excel
 │   ├── enrollments/            # inscriptions
@@ -230,10 +234,72 @@ Le serveur de développement Vite **proxyfie `/api` et `/media`** vers
 ### Production (aperçu)
 
 ```powershell
-# Backend : derrière un serveur WSGI (gunicorn/uwsgi) avec DEBUG=False
+# Backend : gunicorn + WhiteNoise avec DEBUG=False (voir « Déploiement en ligne »)
 # Frontend :
 npm run build                  # génère frontend/dist
 npm run preview                # prévisualisation du build
+```
+
+---
+
+## Déploiement en ligne (Render)
+
+L'application est hébergée sur **Render** (plan gratuit) via le Blueprint
+[`render.yaml`](render.yaml) : un seul service web Docker sert l'API Django,
+les fichiers statiques (WhiteNoise) et la SPA React compilée, sur la même
+origine.
+
+- **URL publique** : https://echeancierpro.onrender.com
+- **Base de données** : Supabase PostgreSQL via `DATABASE_URL` (secret saisi
+  dans le dashboard Render, jamais versionné).
+- **Image** (`Dockerfile` multi-étapes) : build Vite sur Node 24, puis
+  Python 3.13 avec Gunicorn (1 worker, 4 threads) et WhiteNoise.
+- **Démarrage** : `manage.py migrate --noinput` (idempotent, applique les
+  migrations en attente) puis Gunicorn sur `0.0.0.0:$PORT`.
+- **Health check Render** : `/admin/login/` (répond 200 sans accès base).
+- **Mise en veille** : le plan gratuit endort le service après 15 min sans
+  trafic ; le premier appel suivant prend environ 1 minute (écran de réveil).
+- **Disque éphémère** : les photos déposées dans `backend/media/` sont
+  perdues à chaque redéploiement ou réveil. Les données métier sont dans
+  Supabase (persistant).
+- **Même origine** : le frontend appelle `/api/v1` en relatif ; aucune URL
+  d'API à configurer ni CORS à ouvrir en ligne (le CORS local reste pour Vite).
+
+### Déployer / redéployer
+
+1. Pousser sur `main` : Render redéploie automatiquement (`autoDeploy: true`).
+2. Première création : dans le dashboard Render, **New → Blueprint** → dépôt
+   `HOUMBAJIKEVINE/echeancierpro` → renseigner `DATABASE_URL` (chaîne
+   Supabase du pooler, port 6543, `sslmode=require`) → **Apply**.
+3. Vérifier après déploiement :
+   - `GET /admin/login/` → 200 ;
+   - `GET /` et `/etudiants` → SPA React ;
+   - `POST /api/v1/auth/login/` avec un compte de démo → 200 + JWT.
+
+### Variables d'environnement Render
+
+| Variable | Valeur |
+| --- | --- |
+| `SECRET_KEY` | générée par Render (`generateValue: true`) |
+| `DEBUG` | `False` |
+| `USE_SQLITE` | `False` |
+| `DATABASE_URL` | secret Supabase (saisi dans Render) |
+| `DB_SSL_REQUIRE` | `True` |
+| `ALLOWED_HOSTS` | `.onrender.com,localhost,127.0.0.1` (+ `RENDER_EXTERNAL_HOSTNAME` ajouté automatiquement) |
+| `CSRF_TRUSTED_ORIGINS` | `https://*.onrender.com` |
+| `SECURE_SSL_REDIRECT` | `True` |
+
+### Simuler la production en local (sans Docker)
+
+```powershell
+cd C:\HOKE\frontend
+npm run build
+Copy-Item -Recurse -Force dist ..\backend\spa        # SPA servie par Django
+cd ..\backend
+$env:DEBUG='False'; $env:USE_SQLITE='True'
+$env:SECRET_KEY='local-test'; $env:SECURE_SSL_REDIRECT='False'
+venv\Scripts\python.exe manage.py collectstatic --noinput
+venv\Scripts\python.exe manage.py runserver 8000      # http://127.0.0.1:8000
 ```
 
 ---
