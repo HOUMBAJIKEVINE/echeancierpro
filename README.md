@@ -1,5 +1,7 @@
 # ÉchéancierPro
 
+**Application en ligne :** https://echeancierpro.onrender.com
+
 Application de **suivi et de traçabilité des paiements de scolarité** pour un
 établissement universitaire au Bénin.
 
@@ -267,14 +269,25 @@ origine.
 
 ### Déployer / redéployer
 
-1. Pousser sur `main` : Render redéploie automatiquement (`autoDeploy: true`).
-2. Première création : dans le dashboard Render, **New → Blueprint** → dépôt
-   `HOUMBAJIKEVINE/echeancierpro` → renseigner `DATABASE_URL` (chaîne
-   Supabase du pooler, port 6543, `sslmode=require`) → **Apply**.
-3. Vérifier après déploiement :
-   - `GET /admin/login/` → 200 ;
-   - `GET /` et `/etudiants` → SPA React ;
-   - `POST /api/v1/auth/login/` avec un compte de démo → 200 + JWT.
+- **Service actuel** : créé via Render → **New → Blueprint** → section
+  **Public Git Repository** (`https://github.com/HOUMBAJIKEVINE/echeancierpro`),
+  sans installation de l'app GitHub. Le service est **Blueprint managed**
+  (Blueprint `echeancierpro`, ID `exs-dciguqflot8c73aoi42g`) et le secret
+  `DATABASE_URL` a été saisi à la création.
+- **Redéployer après un push sur `main`** : dashboard Render → service
+  `echeancierpro` → **Manual Deploy → Deploy latest commit**. L'auto-deploy
+  (présent dans `render.yaml`) nécessite de connecter le dépôt via le bouton
+  **Connect** du service, ce qui demande d'autoriser l'app Render sur GitHub.
+- **Première création** (si besoin) : Render → **New → Blueprint** → dépôt
+  public `HOUMBAJIKEVINE/echeancierpro` → renseigner `DATABASE_URL`
+  (pooler Supabase, port 6543, `sslmode=require`) → **Deploy Blueprint**.
+- **Vérifier après déploiement** :
+  - `GET /admin/login/` → 200 ;
+  - `GET /` et `/etudiants` → SPA React ;
+  - `POST /api/v1/auth/login/` avec un compte de démo → 200 + JWT.
+
+> Dernier déploiement vérifié le 18/12/2026 : commit `5c7abcc`, statut
+> **Live** (base Supabase opérationnelle : 12 étudiants, 10 notifications).
 
 ### Variables d'environnement Render
 
