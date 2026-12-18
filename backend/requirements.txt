@@ -1,0 +1,37 @@
+# Dépendances ÉchéancierPro — backend Django/DRF
+# Installation : pip install -r requirements.txt
+
+# --- Framework & API --------------------------------------------------------
+Django==6.1.3
+djangorestframework==3.18.3
+djangorestframework_simplejwt==5.5.1
+drf-spectacular==0.30.0
+django-filter==26.2
+django-cors-headers==4.9.0
+
+# --- Base de données --------------------------------------------------------
+dj-database-url==3.1.2
+psycopg==3.3.9
+psycopg-binary==3.3.9
+psycopg2-binary==2.9.13
+
+# --- Sécurité ---------------------------------------------------------------
+# Hachage Argon2id des mots de passe (algorithme principal)
+argon2-cffi==25.1.0
+
+# --- Configuration & utilitaires --------------------------------------------
+python-dotenv==1.2.4
+PyJWT==2.15.1
+
+# --- Import de fichiers étudiants (Excel) -----------------------------------
+openpyxl==3.1.5
+et_xmlfile==2.0.0
+
+# --- Carte numérique étudiante (QR) -----------------------------------------
+qrcode==8.2
+Pillow==13.0.0
+
+# --- Transverses ------------------------------------------------------------
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6

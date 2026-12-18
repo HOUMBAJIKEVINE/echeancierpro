@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------------------
+# Secrets et configuration locale — ne jamais versionner
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---------------------------------------------------------------------------
+# Backend Python
+# ---------------------------------------------------------------------------
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/media/
+backend/staticfiles/
+
+# ---------------------------------------------------------------------------
+# Frontend Node
+# ---------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Brouillon local sans rapport avec le projet
+frontend/recherche.txt
+
+# ---------------------------------------------------------------------------
+# Outils locaux et dépôts externes (ne font pas partie du projet)
+# ---------------------------------------------------------------------------
+.gemini/
+.impeccable/
+.claude/
+everything-claude-code/
+security-audit-skill/
+
+# ---------------------------------------------------------------------------
+# Éditeurs et système
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp

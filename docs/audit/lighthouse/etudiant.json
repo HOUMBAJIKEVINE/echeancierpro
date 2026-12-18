@@ -1,0 +1,9 @@
+{
+  "fetchTime": "2026-12-16T08:49:14.081Z",
+  "finalUrl": "http://localhost:5174/",
+  "scores": {
+    "accessibility": 100,
+    "bestPractices": 100
+  },
+  "failed": []
+}

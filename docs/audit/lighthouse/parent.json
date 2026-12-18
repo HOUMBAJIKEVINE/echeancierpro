@@ -1,0 +1,24 @@
+{
+  "fetchTime": "2026-12-16T08:43:09.644Z",
+  "finalUrl": "http://localhost:5174/",
+  "scores": {
+    "accessibility": 100,
+    "bestPractices": 100
+  },
+  "failed": [
+    {
+      "id": "label-content-name-mismatch",
+      "title": "Elements with visible text labels do not have matching accessible names.",
+      "score": 0,
+      "mode": "binary",
+      "displayValue": "",
+      "nodes": [
+        {
+          "selector": "div.flex > header.sticky > div.ml-auto > a.relative",
+          "snippet": "<a aria-label=\"Notifications (2 non lues)\" class=\"relative rounded-lg p-2 text-ink-500 transition-colors hover:bg-ink-100 ho…\" href=\"/notifications\" data-discover=\"true\">",
+          "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ]
+    }
+  ]
+}

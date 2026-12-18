@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+/*
+ * ÉchéancierPro — Design system
+ * Palette : bleu nuit #0B1730 / secondaire #142747 / orange #F47B20 /
+ * blanc #FFFFFF / fond #F4F6FA / texte #172033 / secondaire #718096.
+ * Mode clair + mode sombre (classe .dark sur <html>, pilotée par ThemeContext).
+ * Sans dégradé.
+ */
+
+/* Mode sombre piloté par classe (et non par préférence système seule). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* --- Tokens sémantiques : basculent entre clair et sombre -------------- */
+:root {
+  color-scheme: light;
+
+  --ep-canvas: #f4f6fa;
+  --ep-surface: #ffffff;
+  --ep-surface-alt: #f8fafc;
+  --ep-heading: #0b1730;
+  --ep-text: #172033;
+  --ep-text-2: #718096;
+  --ep-text-2-strong: #5b6b82;
+  --ep-text-3: #94a3b8;
+  --ep-border: #e2e8f0;
+  --ep-border-strong: #cbd5e1;
+
+  --ep-brand-50: #fff5eb;
+  --ep-brand-100: #ffe9d2;
+  --ep-brand-200: #ffd3a5;
+
+  --ep-success: #16a34a;
+  --ep-success-text: #15803d;
+  --ep-danger: #dc2626;
+  --ep-danger-text: #b91c1c;
+  --ep-warning: #f47b20;
+  --ep-warning-text: #b45309;
+
+  --ep-navy: #0b1730;
+  --ep-navy-2: #142747;
+
+  /* Teintes de cartes (KPI) — inspirées de la référence, à la palette. */
+  --ep-tint-navy: #edf1f9;
+  --ep-tint-navy-fg: #0b1730;
+  --ep-tint-orange: #fff3e6;
+  --ep-tint-orange-fg: #9a4e08;
+  --ep-tint-success: #e9f7ef;
+  --ep-tint-success-fg: #15803d;
+  --ep-tint-neutral: #f1f4f9;
+  --ep-tint-neutral-fg: #475569;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ep-canvas: #0b1730;
+  --ep-surface: #142747;
+  --ep-surface-alt: #1a2f52;
+  --ep-heading: #f4f6fa;
+  --ep-text: #e8edf5;
+  --ep-text-2: #9fb0c9;
+  --ep-text-2-strong: #b6c4d8;
+  --ep-text-3: #6e81a0;
+  --ep-border: #24365c;
+  --ep-border-strong: #33487a;
+
+  --ep-brand-50: #33240f;
+  --ep-brand-100: #46300f;
+  --ep-brand-200: #5a3d14;
+
+  --ep-success: #22c55e;
+  --ep-success-text: #4ade80;
+  --ep-danger: #ef4444;
+  --ep-danger-text: #f87171;
+  --ep-warning: #f47b20;
+  --ep-warning-text: #fbbf24;
+
+  --ep-tint-navy: #16294a;
+  --ep-tint-navy-fg: #cfe0f5;
+  --ep-tint-orange: #3a2a16;
+  --ep-tint-orange-fg: #f7ab5c;
+  --ep-tint-success: #143326;
+  --ep-tint-success-fg: #4ade80;
+  --ep-tint-neutral: #1a2f52;
+  --ep-tint-neutral-fg: #9fb0c9;
+}
+
+/* --- Tokens Tailwind pilotés par le mode ------------------------------ */
+@theme inline {
+  --color-ink-950: var(--ep-heading);
+  --color-ink-900: var(--ep-text);
+  --color-ink-700: var(--ep-text);
+  --color-ink-500: var(--ep-text-2);
+  --color-ink-600: var(--ep-text-2-strong);
+  --color-ink-400: var(--ep-text-3);
+  --color-ink-200: var(--ep-border);
+  --color-ink-100: var(--ep-surface-alt);
+  --color-ink-50: var(--ep-canvas);
+
+  --color-surface: var(--ep-surface);
+  --color-canvas: var(--ep-canvas);
+  --color-line: var(--ep-border);
+
+  --color-success: var(--ep-success);
+  --color-success-text: var(--ep-success-text);
+  --color-danger: var(--ep-danger);
+  --color-danger-text: var(--ep-danger-text);
+  --color-warning: var(--ep-warning);
+  --color-warning-text: var(--ep-warning-text);
+
+  --color-brand-50: var(--ep-brand-50);
+  --color-brand-100: var(--ep-brand-100);
+  --color-brand-200: var(--ep-brand-200);
+
+  --color-tint-navy: var(--ep-tint-navy);
+  --color-tint-navy-fg: var(--ep-tint-navy-fg);
+  --color-tint-orange: var(--ep-tint-orange);
+  --color-tint-orange-fg: var(--ep-tint-orange-fg);
+  --color-tint-success: var(--ep-tint-success);
+  --color-tint-success-fg: var(--ep-tint-success-fg);
+  --color-tint-neutral: var(--ep-tint-neutral);
+  --color-tint-neutral-fg: var(--ep-tint-neutral-fg);
+}
+
+/*
+ * Portée « nouvelle charte » des dashboards (validation Phase 4) :
+ * fond #F7F8FA, texte neutre #171717 / #525252 / #737373, bordures
+ * #E5E7EB, accent orange #F47B20. Appliquée uniquement au sous-arbre
+ * des 4 dashboards — l'unification de toute l'app viendra en Phase 5.
+ * Limitée au mode clair : le mode sombre garde ses tokens propres.
+ */
+html:not(.dark) .dash-palette {
+  --ep-canvas: #f7f8fa;
+  --ep-surface-alt: #f7f8fa;
+  --ep-heading: #171717;
+  --ep-text: #171717;
+  --ep-text-2: #525252;
+  --ep-text-3: #737373;
+  --ep-border: #e5e7eb;
+  --ep-border-strong: #d1d5db;
+  --ep-tint-neutral: #f3f4f6;
+  --ep-tint-neutral-fg: #525252;
+
+  --color-brand-400: #ff9a45;
+  --color-brand-500: #f47b20;
+  --color-brand-600: #e06a10;
+  --color-brand-700: #c25a0c;
+}
+
+/* --- Tokens statiques : identité de marque ---------------------------- */
+@theme {
+  --color-night-900: #0b1730;
+  --color-night-800: #142747;
+  --color-night-700: #1b3157;
+
+  --color-brand-400: #f7ab5c;
+  --color-brand-500: #f47b20;
+  --color-brand-600: #d97416;
+  --color-brand-700: #b35d0d;
+
+  --font-sans:
+    "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ep-canvas);
+  color: var(--ep-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Sélection de texte à la couleur d'accent. */
+::selection {
+  background: color-mix(in srgb, #f47b20 32%, transparent);
+}
+
+/* Accessibilité : anneau de focus visible. */
+:focus-visible {
+  outline: 2px solid #f47b20;
+  outline-offset: 2px;
+}
+
+/* Barre de défilement discrète. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ep-border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+ * Migration progressive : les pages encore écrites avec des classes
+ * littérales (bg-white) basculent en mode sombre sans réécriture immédiate.
+ * À supprimer au fur et à mesure des pages refondues.
+ */
+.dark .bg-white {
+  background-color: var(--ep-surface);
+}
+
+/* Respect de la réduction des animations demandée par le système. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
